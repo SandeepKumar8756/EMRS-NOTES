@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 1: Computer System Notes</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kalam:wght@300;400;700&family=Patrick+Hand&display=swap');
+
+        :root {
+            --paper-color: #ffffff; /* Plain white as requested */
+            --ink-color: #1a237e; /* Dark Blue Gel Pen */
+            --heading-color: #e91e63; /* Pink Marker */
+            --highlight-yellow: rgba(255, 255, 0, 0.4);
+            --highlight-green: rgba(0, 255, 0, 0.3);
+            --red-circle: rgba(255, 0, 0, 0.7);
+            --margin-line: #ffcdd2;
+        }
+
+        body {
+            background-color: #555; /* Dark background to contrast the white pages */
+            margin: 0;
+            padding: 40px;
+            font-family: 'Kalam', cursive;
+            color: var(--ink-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* A4 Sheet Styling - STRICT */
+        .page {
+            width: 210mm;
+            height: 297mm; /* Fixed height for A4 */
+            background: var(--paper-color);
+            box-shadow: 0 0 15px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+            padding: 20mm; /* Standard margin */
+            box-sizing: border-box;
+            position: relative;
+            overflow: hidden; /* Strict cut-off */
+            border-left: 2px solid #ef5350; /* Red Border */
+            border-right: 2px solid #4caf50; /* Green Border */
+            border-top: 1px solid #ddd;
+            border-bottom: 1px solid #ddd;
+        }
+
+        /* Top Header Area */
+        .header-section {
+            text-align: center;
+            border-bottom: 2px dashed var(--ink-color);
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            font-family: 'Kalam', cursive;
+            color: var(--heading-color);
+            font-size: 2.2rem;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 0px rgba(233, 30, 99, 0.1);
+        }
+
+        h2 {
+            color: var(--heading-color);
+            font-size: 1.6rem;
+            margin-top: 15px;
+            margin-bottom: 10px;
+            border-bottom: 2px solid var(--highlight-green);
+            display: inline-block;
+            transform: rotate(-1deg);
+        }
+
+        h3 {
+            color: #000;
+            font-size: 1.2rem;
+            text-decoration: underline;
+            margin-top: 10px;
+            margin-bottom: 5px;
+        }
+
+        p {
+            font-size: 1rem; /* Standard readable size */
+            line-height: 1.4;
+            margin-bottom: 10px;
+            text-align: justify;
+        }
+
+        /* Highlighting Classes */
+        .hl-yellow {
+            background: linear-gradient(120deg, transparent 0%, var(--highlight-yellow) 100%);
+            padding: 0 4px;
+            border-radius: 4px;
+        }
+
+        .hl-green {
+            background: linear-gradient(120deg, var(--highlight-green) 0%, transparent 100%);
+            padding: 0 4px;
+        }
+
+        .key-term {
+            font-weight: bold;
+            color: #000;
+        }
+
+        /* Handwritten Red Circle */
+        .circle-red {
+            border: 2px solid var(--red-circle);
+            border-radius: 50% 60% 40% 70% / 60% 50% 70% 40%;
+            padding: 2px 8px;
+            display: inline-block;
+            transform: rotate(-2deg);
+        }
+
+        /* Diagrams */
+        .diagram-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        
+        .diagram-container.small {
+            height: auto;
+            margin: 15px 0;
+        }
+
+        .diagram-caption {
+            text-align: center;
+            font-size: 1.1rem;
+            color: #555;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        /* Lists */
+        ul {
+            list-style-type: none;
+            padding-left: 10px;
+            margin-top: 5px;
+        }
+
+        ul li {
+            margin-bottom: 6px;
+            position: relative;
+            padding-left: 20px;
+            font-size: 1rem;
+        }
+
+        ul li::before {
+            content: '➤';
+            position: absolute;
+            left: 0;
+            color: var(--heading-color);
+            font-size: 1rem;
+        }
+
+        /* Questions Section */
+        .question-box {
+            background-color: #fff9c4; /* Light yellow sticky note feel */
+            border: 1px solid #fbc02d;
+            padding: 15px;
+            margin-top: 10px;
+            box-shadow: 3px 3px 5px rgba(0,0,0,0.1);
+            transform: rotate(0.5deg);
+        }
+
+        .q-heading {
+            font-family: 'Patrick Hand', cursive;
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #d84315;
+            margin-bottom: 5px;
+        }
+        
+        .q-answer {
+            font-size: 0.95rem;
+        }
+
+        /* Doodles */
+        .doodle {
+            position: absolute;
+            opacity: 0.8;
+            pointer-events: none;
+        }
+
+        /* Hindi Text Styling */
+        .hindi-text {
+            color: #444; 
+            font-style: italic; 
+            font-size: 0.9rem;
+            display: block;
+            margin-top: 5px;
+            border-left: 2px solid #ccc;
+            padding-left: 8px;
+        }
+
+        /* Print Optimization */
+        @media print {
+            body { background: none; padding: 0; }
+            .page { 
+                box-shadow: none; 
+                margin: 0; 
+                page-break-after: always; 
+                page-break-inside: avoid;
+                width: 210mm;
+                height: 297mm;
+            }
+        }
+
+        /* Device Cards */
+        .device-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 10px;
+        }
+        
+        .device-card {
+            border: 2px dashed #bbb;
+            padding: 8px;
+            border-radius: 10px;
+            background: #fff;
+        }
+
+        /* SVG Styles */
+        svg text {
+            font-family: 'Kalam', cursive;
+            fill: #000;
+        }
+        svg path, svg line, svg rect, svg circle, svg polygon {
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PAGE 1: Introduction & Computer System -->
+    <div class="page">
+        <!-- Header -->
+        <div class="header-section">
+            <h1>Chapter 1: Computer System</h1>
+            <p style="margin:0; color:#555;">Class XI | Computer Science | <b>Notes by Sandeep Kumar</b></p>
+            <div style="position: absolute; top: 20px; right: 30px; border: 2px solid red; padding: 5px 10px; transform: rotate(15deg); color: red; font-weight: bold; font-size: 1.2rem;">V. IMP</div>
+        </div>
+
+        <h2>1.1 Introduction (परिचय)</h2>
+        <p>
+            A <b>Computer System</b> is a programmable electronic device that accepts raw data as <span class="hl-yellow">Input</span>, processes it with a set of instructions (program), and generates the result as <span class="hl-yellow">Output</span>. It is not just a single machine but a combination of hardware and software working together.
+        </p>
+        <p>
+            The computer system follows the <b>IPO Cycle</b> (Input -> Process -> Output). The primary components are the <b>Central Processing Unit (CPU)</b>, <b>Memory</b>, <b>Input Devices</b>, and <b>Output Devices</b>. These components communicate via a system bus.
+        </p>
+        <span class="hindi-text">
+            (हिंदी: कंप्यूटर एक ऐसा इलेक्ट्रॉनिक उपकरण है जो डेटा को इनपुट के रूप में लेता है, उसे प्रोसेस करता है और आउटपुट प्रदान करता है। यह हार्डवेयर और सॉफ्टवेयर का एक संयुक्त रूप है जो हमारे निर्देशों का पालन करता है।)
+        </span>
+
+        <!-- Block Diagram SVG (Small Intro Version) -->
+        <div class="diagram-container small">
+            <svg width="450" height="200" viewBox="0 0 450 200" style="border: 2px solid #333; padding: 10px; border-radius: 5px; background: #fff;">
+                <defs>
+                    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="0" refY="3.5" orient="auto">
+                        <polygon points="0 0, 10 3.5, 0 7" fill="#000" />
+                    </marker>
+                </defs>
+                <rect x="20" y="80" width="80" height="40" fill="none" stroke="#e91e63" stroke-width="2" rx="5"></rect>
+                <text x="35" y="105" font-size="14">Input</text>
+                
+                <rect x="140" y="50" width="180" height="100" fill="none" stroke="#000" stroke-width="3" stroke-dasharray="5,5" rx="5"></rect>
+                <text x="190" y="105" font-size="20" font-weight="bold">Processing</text>
+
+                <rect x="360" y="80" width="80" height="40" fill="none" stroke="#e91e63" stroke-width="2" rx="5"></rect>
+                <text x="375" y="105" font-size="14">Output</text>
+
+                <line x1="100" y1="100" x2="140" y2="100" stroke="#000" stroke-width="2" marker-end="url(#arrowhead)"></line>
+                <line x1="320" y1="100" x2="360" y2="100" stroke="#000" stroke-width="2" marker-end="url(#arrowhead)"></line>
+            </svg>
+            <div class="diagram-caption">Fig 1.0: Basic IPO Cycle</div>
+        </div>
+        
+        <svg class="doodle" style="bottom: 30px; right: 30px;" width="60" height="60">
+             <circle cx="30" cy="30" r="25" fill="none" stroke="#e91e63" stroke-width="2"/>
+             <text x="15" y="35" fill="#e91e63" font-size="12">Start!</text>
+        </svg>
+    </div>
+
+    <!-- PAGE 2: Central Processing Unit (CPU) Details -->
+    <div class="page">
+        <h2>1.1.1 Central Processing Unit (CPU)</h2>
+        <p>
+            The <b>CPU</b> is the brain of the computer system. It is an electronic circuitry that performs the actual processing of instructions. In modern computers, the CPU is a microprocessor chip (an Integrated Circuit). It fetches instructions from memory, decodes them, and executes them.
+            <span class="hindi-text">(CPU कंप्यूटर का दिमाग है जो सभी निर्देशों को प्रोसेस करता है।)</span>
+        </p>
+
+        <h3>Components of CPU:</h3>
+        <ul>
+            <li><b>Arithmetic Logic Unit (ALU):</b> This unit performs all arithmetic operations (Addition, Subtraction, Multiplication, Division) and logical operations (Comparison like >, <, =). It is the mathematical core.</li>
+            <li><b>Control Unit (CU):</b> It controls the flow of data between the CPU and other devices. It decodes instructions and generates control signals to coordinate the system.</li>
+            <li><b>Registers:</b> These are high-speed temporary storage locations inside the CPU. They store data, instructions, or memory addresses currently being used. Examples: Accumulator, Program Counter.</li>
+        </ul>
+
+        <!-- CPU Internal Diagram -->
+        <div class="diagram-container small">
+            <svg width="400" height="250" viewBox="0 0 400 250">
+                <rect x="50" y="20" width="300" height="200" rx="15" fill="#f3e5f5" stroke="#4a148c" stroke-width="3"/>
+                <text x="160" y="45" font-size="18" fill="#4a148c" font-weight="bold">CPU Chip</text>
+                
+                <path d="M 70 80 L 130 80 L 140 100 L 150 80 L 210 80 L 190 150 L 90 150 Z" fill="#e1bee7" stroke="#4a148c" stroke-width="2"/>
+                <text x="120" y="120" font-size="16" font-weight="bold">ALU</text>
+                
+                <rect x="230" y="80" width="100" height="70" rx="5" fill="#e1bee7" stroke="#4a148c" stroke-width="2"/>
+                <text x="260" y="120" font-size="16" font-weight="bold">CU</text>
+                
+                <rect x="70" y="170" width="260" height="30" rx="5" fill="#ffccbc" stroke="#bf360c" stroke-width="2"/>
+                <text x="130" y="190" font-size="14">Registers (PC, IR, ACC)</text>
+                
+                <line x1="140" y1="150" x2="140" y2="170" stroke="#000" stroke-width="2"/>
+                <line x1="280" y1="150" x2="280" y2="170" stroke="#000" stroke-width="2"/>
+            </svg>
+            <div class="diagram-caption">Fig 1.2: Internal Architecture of a CPU</div>
+        </div>
+    </div>
+
+    <!-- PAGE 3: Input Devices -->
+    <div class="page">
+        <h2>1.1.2 Input Devices (इनपुट डिवाइस)</h2>
+        <p>
+            Input devices are hardware components used to provide data and control signals to an information processing system. They convert data from a human-readable format into a digital form that the computer can process.
+            <span class="hindi-text">(इनपुट डिवाइस वे उपकरण हैं जिनके द्वारा हम कंप्यूटर को डेटा देते हैं।)</span>
+        </p>
+
+        <div class="device-grid">
+            <div class="device-card">
+                <h3>Keyboard</h3>
+                <p style="font-size: 0.9rem;">The primary text input device. It uses an arrangement of buttons or keys to act as mechanical levers or electronic switches.</p>
+            </div>
+            <div class="device-card">
+                <h3>Mouse</h3>
+                <p style="font-size: 0.9rem;">A hand-held pointing device that detects two-dimensional motion relative to a surface. Used for GUI interaction.</p>
+            </div>
+            <div class="device-card">
+                <h3>Scanner</h3>
+                <p style="font-size: 0.9rem;">Optically scans images, printed text, handwriting or an object and converts it to a digital image.</p>
+            </div>
+            <div class="device-card">
+                <h3>Microphone</h3>
+                <p style="font-size: 0.9rem;">Captures audio by converting sound waves into an electrical signal, which is then digitized.</p>
+            </div>
+        </div>
+
+        <!-- Input Diagram -->
+        <div class="diagram-container small">
+            <svg width="400" height="150" viewBox="0 0 400 150">
+                <rect x="20" y="40" width="100" height="60" rx="5" fill="none" stroke="#333" stroke-width="2"/>
+                <line x1="30" y1="55" x2="110" y2="55" stroke="#333" stroke-width="1" stroke-dasharray="2,2"/>
+                <line x1="30" y1="70" x2="110" y2="70" stroke="#333" stroke-width="1" stroke-dasharray="2,2"/>
+                <rect x="50" y="85" width="40" height="10" stroke="#333" fill="none"/>
+                <text x="40" y="120" font-size="12">Keyboard</text>
+
+                <path d="M 180 40 Q 220 40 220 70 Q 220 100 180 100 Q 140 100 140 70 Q 140 40 180 40" fill="none" stroke="#333" stroke-width="2"/>
+                <line x1="180" y1="40" x2="180" y2="60" stroke="#333"/>
+                <text x="160" y="120" font-size="12">Mouse</text>
+
+                <rect x="260" y="50" width="100" height="10" fill="#333"/>
+                <rect x="270" y="40" width="80" height="40" fill="none" stroke="#333" stroke-width="2"/>
+                <line x1="280" y1="60" x2="340" y2="60" stroke="#333" stroke-width="1"/>
+                <text x="290" y="120" font-size="12">Scanner</text>
+            </svg>
+            <div class="diagram-caption">Fig 1.3: Common Input Devices</div>
+        </div>
+    </div>
+
+    <!-- PAGE 4: Output Devices -->
+    <div class="page">
+        <h2>1.1.3 Output Devices (आउटपुट डिवाइस)</h2>
+        <p>
+            Output devices receive data from a computer system for display, projection, or physical reproduction. They convert the electronic/digital information into a human-readable form (text, graphics, audio, or video).
+            <span class="hindi-text">(आउटपुट डिवाइस प्रोसेस्ड डेटा को हमारे समझने योग्य रूप में बदलते हैं।)</span>
+        </p>
+
+        <ul>
+            <li><b>Monitors:</b> Soft-copy output. Types include LED (Light Emitting Diode), LCD (Liquid Crystal Display), and CRT (Cathode Ray Tube - old).</li>
+            <li><b>Printers:</b> Hard-copy output on paper.
+                <ul>
+                    <li><span class="hl-green">Impact Printers:</span> Dot Matrix (noisy, slow).</li>
+                    <li><span class="hl-green">Non-Impact Printers:</span> Laser (fast, uses toner), Inkjet (uses liquid ink).</li>
+                </ul>
+            </li>
+            <li><b>Speakers/Headphones:</b> For audio output.</li>
+            <li><b>Projectors:</b> Projects an image onto a large surface.</li>
+        </ul>
+
+        <!-- Output Diagram -->
+        <div class="diagram-container small">
+            <svg width="400" height="150" viewBox="0 0 400 150">
+                <rect x="30" y="20" width="100" height="70" rx="5" fill="#e0f7fa" stroke="#006064" stroke-width="2"/>
+                <rect x="35" y="25" width="90" height="60" fill="#fff"/>
+                <line x1="80" y1="90" x2="80" y2="100" stroke="#006064" stroke-width="4"/>
+                <line x1="60" y1="100" x2="100" y2="100" stroke="#006064" stroke-width="4"/>
+                <text x="55" y="120" font-size="12">Monitor</text>
+
+                <path d="M 180 50 L 260 50 L 270 70 L 170 70 Z" fill="#fff" stroke="#333" stroke-width="2"/>
+                <rect x="170" y="70" width="100" height="40" fill="#eee" stroke="#333" stroke-width="2"/>
+                <rect x="190" y="30" width="60" height="30" fill="#fff" stroke="#333"/>
+                <text x="200" y="120" font-size="12">Printer</text>
+                
+                <rect x="320" y="40" width="40" height="70" fill="none" stroke="#333" stroke-width="2"/>
+                <circle cx="340" cy="60" r="10" fill="none" stroke="#333"/>
+                <circle cx="340" cy="90" r="15" fill="none" stroke="#333"/>
+                <text x="320" y="120" font-size="12">Speaker</text>
+            </svg>
+            <div class="diagram-caption">Fig 1.4: Output Devices</div>
+        </div>
+    </div>
+
+    <!-- PAGE 5: Evolution of Computer -->
+    <div class="page">
+        <h2>1.2 Evolution of Computer</h2>
+        <p>
+            Computing devices have evolved from simple mechanical calculators to powerful modern data processors. This evolution is generally divided into mechanical era and electronic era.
+            <span class="hindi-text">(कंप्यूटर का विकास अबेकस से लेकर आधुनिक सुपरकंप्यूटर तक हुआ है।)</span>
+        </p>
+        
+        <div style="border-left: 3px solid #e91e63; padding-left: 15px; margin-top: 10px;">
+            <p><b><span class="circle-red">500 BC</span> Abacus:</b> First mechanical device. Used beads on rods.</p>
+            <p><b>1642 Pascaline:</b> Blaise Pascal invented the first mechanical calculator. Could only Add and Subtract.</p>
+            <p><b>1834 Analytical Engine:</b> Designed by <span class="hl-green">Charles Babbage</span> (Father of Computer). It introduced the concept of Input, Process, Store, and Output.</p>
+            <p><b>1945 Von Neumann Architecture:</b> Introduced the concept of stored programs.</p>
+            <p><b>1947 Transistor:</b> Replaced vacuum tubes, making computers smaller and faster.</p>
+            <p><b>1970 ICs:</b> Integrated Circuits led to the development of microprocessors.</p>
+        </div>
+
+        <!-- Evolution Diagram -->
+        <div class="diagram-container small">
+            <svg width="400" height="150" viewBox="0 0 400 150">
+                <line x1="20" y1="75" x2="380" y2="75" stroke="#555" stroke-width="2" marker-end="url(#arrowhead)"/>
+                
+                <circle cx="50" cy="75" r="5" fill="#e91e63"/>
+                <text x="30" y="60" font-size="10">Abacus</text>
+                <text x="35" y="95" font-size="10">500BC</text>
+
+                <circle cx="130" cy="75" r="5" fill="#e91e63"/>
+                <text x="100" y="60" font-size="10">Pascaline</text>
+                <text x="115" y="95" font-size="10">1642</text>
+
+                <circle cx="210" cy="75" r="5" fill="#e91e63"/>
+                <text x="180" y="60" font-size="10">Babbage</text>
+                <text x="195" y="95" font-size="10">1834</text>
+                
+                <circle cx="290" cy="75" r="5" fill="#e91e63"/>
+                <text x="270" y="60" font-size="10">ICs</text>
+                <text x="275" y="95" font-size="10">1970</text>
+                
+                <circle cx="370" cy="75" r="5" fill="#e91e63"/>
+                <text x="350" y="60" font-size="10">AI</text>
+                <text x="355" y="95" font-size="10">Now</text>
+            </svg>
+            <div class="diagram-caption">Fig 1.5: Timeline of Computing</div>
+        </div>
+    </div>
+
+    <!-- PAGE 6: Subjective Question 1 - TEXT -->
+    <div class="page">
+        <h1>Detailed Solutions - Q1</h1>
+        <p style="color: #666; font-size: 0.9rem;">Topic: Computer System & Components</p>
+
+        <div class="question-box">
+            <div class="q-heading">Q1. Define Computer System and explain its basic components in detail with a diagram.</div>
+            <p class="q-answer"><b>Answer:</b>
+            <br>
+            A <b>Computer System</b> is not merely an electronic machine but a complex integration of hardware (physical components) and software (instructions) working in unison to solve problems. It is defined as an advanced electronic device that accepts raw data as input, processes it according to a set of pre-defined instructions (programs), and produces meaningful information as output. The functioning of a computer system is based on the <b>IPO (Input-Process-Output) Cycle</b>.
+            <span class="hindi-text">(कंप्यूटर सिस्टम हार्डवेयर और सॉफ्टवेयर का एक समाहित रूप है जो डेटा को प्रोसेस करके सूचना में बदलता है।)</span>
+            <br><br>
+            <b>Detailed Components:</b>
+            <br>
+            <b>1. Input Unit (इनपुट यूनिट):</b> The input unit acts as the "eyes and ears" of the computer. It bridges the gap between the external world and the computer's internal digital world. Input devices like keyboards, mice, and scanners accept data in human-readable forms (text, sound, images) and convert them into binary code (0s and 1s) that the CPU can understand. Without input, the computer would have no data to process.
+            <br><br>
+            <b>2. Central Processing Unit (CPU):</b> Often called the "Brain" of the computer, the CPU is where the actual work happens. It is responsible for interpreting instructions and executing them. It has two main parts:
+            <br>&nbsp;&nbsp;• <b>ALU (Arithmetic Logic Unit):</b> This is the calculator part. It performs all mathematical calculations (Addition, Subtraction) and logical comparisons (Greater than, Less than, Equal to).
+            <br>&nbsp;&nbsp;• <b>CU (Control Unit):</b> This is the manager. It directs the flow of data between memory, ALU, and I/O devices, ensuring instructions are executed in the correct sequence.
+            <br><br>
+            <b>3. Memory Unit (Storage):</b> The CPU needs a place to store data while it is working. The memory unit holds data temporarily (Primary Memory like RAM) for immediate access by the CPU, and permanently (Secondary Memory like Hard Drives) for long-term storage even when power is off.
+            <br><br>
+            <b>4. Output Unit (आउटपुट यूनिट):</b> After processing, the data is still in binary form. The output unit converts this digital data back into a human-understandable format, such as text on a monitor, printed words on paper, or sound from speakers.
+            </p>
+        </div>
+        <div style="text-align: right; margin-top: 20px; font-weight: bold; color: #e91e63;">(Diagram on Next Page ->)</div>
+    </div>
+
+    <!-- PAGE 7: Subjective Question 1 - DIAGRAM -->
+    <div class="page">
+        <h1>Fig 1.1: Computer System Block Diagram</h1>
+        
+        <div class="diagram-container">
+            <svg width="600" height="700" viewBox="0 0 700 700" style="border: 3px solid #333; padding: 20px; border-radius: 10px; background: #fff;">
+                <defs>
+                    <marker id="arrowhead-large" markerWidth="10" markerHeight="7" refX="0" refY="3.5" orient="auto">
+                        <polygon points="0 0, 10 3.5, 0 7" fill="#000" />
+                    </marker>
+                </defs>
+
+                <!-- 1. Input Unit -->
+                <rect x="50" y="300" width="120" height="80" fill="#e8f5e9" stroke="#2e7d32" stroke-width="3" rx="10"/>
+                <text x="110" y="345" font-size="20" font-weight="bold" fill="#2e7d32" text-anchor="middle">Input Unit</text>
+
+                <!-- 2. CPU Container -->
+                <rect x="230" y="150" width="280" height="300" fill="none" stroke="#000" stroke-width="3" stroke-dasharray="8,8" rx="15"/>
+                <text x="370" y="180" font-size="22" font-weight="bold" text-anchor="middle">Central Processing Unit (CPU)</text>
+
+                <!-- 2a. CU -->
+                <rect x="260" y="210" width="220" height="60" fill="#e3f2fd" stroke="#1565c0" stroke-width="3"/>
+                <text x="370" y="250" font-size="18" font-weight="bold" fill="#1565c0" text-anchor="middle">Control Unit (CU)</text>
+
+                <!-- 2b. ALU -->
+                <rect x="260" y="310" width="220" height="60" fill="#e3f2fd" stroke="#1565c0" stroke-width="3"/>
+                <text x="370" y="350" font-size="18" font-weight="bold" fill="#1565c0" text-anchor="middle">Arithmetic Logic Unit</text>
+
+                <!-- 3. Primary Memory -->
+                <rect x="230" y="500" width="280" height="60" fill="#fff9c4" stroke="#fbc02d" stroke-width="3"/>
+                <text x="370" y="540" font-size="18" font-weight="bold" fill="#f57f17" text-anchor="middle">Primary Memory</text>
+
+                <!-- 4. Secondary Storage -->
+                <rect x="230" y="620" width="280" height="60" fill="#ffe0b2" stroke="#ef6c00" stroke-width="3"/>
+                <text x="370" y="660" font-size="18" font-weight="bold" fill="#ef6c00" text-anchor="middle">Secondary Storage</text>
+
+                <!-- 5. Output Unit -->
+                <rect x="550" y="300" width="120" height="80" fill="#ffebee" stroke="#c62828" stroke-width="3" rx="10"/>
+                <text x="610" y="345" font-size="20" font-weight="bold" fill="#c62828" text-anchor="middle">Output Unit</text>
+
+                <!-- Connections -->
+                <!-- Input to Memory/CPU path -->
+                <line x1="170" y1="340" x2="230" y2="340" stroke="#000" stroke-width="3" marker-end="url(#arrowhead-large)"/>
+                
+                <!-- CPU Internal: CU to ALU -->
+                <line x1="370" y1="270" x2="370" y2="310" stroke="#000" stroke-width="2"/>
+
+                <!-- ALU to Memory -->
+                <line x1="370" y1="370" x2="370" y2="500" stroke="#000" stroke-width="3" marker-end="url(#arrowhead-large)"/>
+                <line x1="370" y1="500" x2="370" y2="450" stroke="#000" stroke-width="3"/> <!-- Bidirectional hint visual -->
+
+                <!-- Memory to Storage -->
+                <line x1="370" y1="560" x2="370" y2="620" stroke="#000" stroke-width="3" marker-end="url(#arrowhead-large)"/>
+                <line x1="350" y1="620" x2="350" y2="560" stroke="#000" stroke-width="3" marker-end="url(#arrowhead-large)"/>
+
+                <!-- Memory to Output -->
+                <path d="M 510 530 L 610 530 L 610 380" fill="none" stroke="#000" stroke-width="3" marker-end="url(#arrowhead-large)"/>
+
+                <!-- Labels for flow -->
+                <text x="200" y="330" font-size="12">Data</text>
+                <text x="520" y="520" font-size="12">Result</text>
+            </svg>
+            <div class="diagram-caption">Detailed Schematic: Components & Data Flow</div>
+        </div>
+    </div>
+
+    <!-- PAGE 8: Subjective Question 2 -->
+    <div class="page">
+        <h1>Detailed Solutions - Q2</h1>
+        <p style="color: #666; font-size: 0.9rem;">Topic: Computer Memory (Primary)</p>
+
+        <div class="question-box">
+            <div class="q-heading">Q2. Differentiate between RAM and ROM with diagram and key points.</div>
+            <p class="q-answer"><b>Answer:</b>
+            <br>
+            Primary memory is the main area in a computer where data is stored for quick access by the CPU. It is broadly categorized into two types: <b>RAM (Random Access Memory)</b> and <b>ROM (Read Only Memory)</b>. While both are semiconductor memories, they serve drastically different purposes in the operation of a computer system.
+            <span class="hindi-text">(प्राथमिक मेमोरी दो प्रकार की होती है: RAM और ROM। दोनों के कार्य भिन्न हैं।)</span>
+            <br><br>
+            <b>Key Differences in Detail:</b>
+            <br>
+            <b>1. Volatility (Nature of Data Retention):</b> The most significant difference is volatility. RAM is <b>volatile</b> memory, meaning it requires a continuous power supply to retain data. If the power goes off, data is lost. ROM is <b>non-volatile</b>; it retains data without power.
+            <br><br>
+            <b>2. Read/Write Operations:</b> RAM is a <b>Read-Write</b> memory, allowing the CPU to read and change data rapidly. ROM is primarily <b>Read-Only</b>; data is written during manufacturing and isn't meant for frequent changes.
+            <br><br>
+            <b>3. Primary Function:</b> RAM holds the Operating System and active programs. ROM holds the BIOS/Firmware required to boot the system.
+            <br><br>
+            <b>4. Types:</b> RAM: SRAM (Static), DRAM (Dynamic). ROM: PROM, EPROM, EEPROM.
+            </p>
+        </div>
+
+        <div class="diagram-container small">
+            <svg width="300" height="200" viewBox="0 0 300 200">
+                <g transform="translate(20, 20)">
+                    <rect x="0" y="0" width="100" height="60" fill="#fff9c4" stroke="#fbc02d" stroke-width="2"/>
+                    <rect x="10" y="40" width="10" height="20" fill="#fdd835"/>
+                    <rect x="30" y="40" width="10" height="20" fill="#fdd835"/>
+                    <rect x="50" y="40" width="10" height="20" fill="#fdd835"/>
+                    <rect x="70" y="40" width="10" height="20" fill="#fdd835"/>
+                    <text x="35" y="30" font-size="16" font-weight="bold">RAM</text>
+                    <text x="10" y="80" font-size="10" fill="red">Power Off -> Empty</text>
+                </g>
+                <g transform="translate(160, 20)">
+                    <rect x="0" y="0" width="80" height="80" fill="#e1bee7" stroke="#8e24aa" stroke-width="2"/>
+                    <rect x="20" y="20" width="40" height="40" fill="#ce93d8"/>
+                    <text x="25" y="45" font-size="16" font-weight="bold">ROM</text>
+                    <text x="0" y="100" font-size="10" fill="green">Permanent Data</text>
+                </g>
+                 <path d="M 70 85 Q 70 120 140 120" fill="none" stroke="#555" stroke-dasharray="4"/>
+            </svg>
+            <div class="diagram-caption">Fig: RAM vs ROM</div>
+        </div>
+    </div>
+
+    <!-- PAGE 9: Subjective Question 3 -->
+    <div class="page">
+        <h1>Detailed Solutions - Q3</h1>
+        <p style="color: #666; font-size: 0.9rem;">Topic: Central Processing Unit</p>
+
+        <div class="question-box">
+            <div class="q-heading">Q3. What is the function of Control Unit (CU)? Explain in points with diagram.</div>
+            <p class="q-answer"><b>Answer:</b>
+            <br>
+            The <b>Control Unit (CU)</b> is essentially the central nervous system of the computer. It is a vital component of the Central Processing Unit (CPU) that directs the operation of the processor.
+            <span class="hindi-text">(कंट्रोल यूनिट कंप्यूटर का मैनेजर होता है जो सभी कार्यों का नियंत्रण करता है।)</span>
+            <br><br>
+            <b>Key Functions Explained:</b>
+            <br>
+            <b>1. Instruction Fetching and Decoding:</b> The CU fetches the program instructions from memory and "decodes" them into signals the hardware can understand.
+            <br><br>
+            <b>2. Data Flow Management:</b> It controls the transfer of data between the CPU registers, memory, and I/O devices.
+            <br><br>
+            <b>3. Generating Control Signals:</b> It generates precise timing signals to coordinate the ALU, memory, and I/O.
+            <br><br>
+            <b>4. System Coordination:</b> It handles interrupts and ensures smooth multitasking.
+            </p>
+        </div>
+
+        <div class="diagram-container small">
+            <svg width="400" height="220" viewBox="0 0 400 220">
+                <circle cx="200" cy="110" r="40" fill="#e3f2fd" stroke="#1565c0" stroke-width="3"/>
+                <text x="180" y="115" font-size="18" font-weight="bold">CU</text>
+                <rect x="160" y="10" width="80" height="40" rx="5" fill="#f5f5f5" stroke="#333"/>
+                <text x="175" y="35">Memory</text>
+                <rect x="160" y="170" width="80" height="40" rx="5" fill="#f5f5f5" stroke="#333"/>
+                <text x="185" y="195">ALU</text>
+                <rect x="20" y="90" width="80" height="40" rx="5" fill="#f5f5f5" stroke="#333"/>
+                <text x="40" y="115">Input</text>
+                <rect x="300" y="90" width="80" height="40" rx="5" fill="#f5f5f5" stroke="#333"/>
+                <text x="315" y="115">Output</text>
+                <line x1="200" y1="70" x2="200" y2="50" stroke="#e91e63" stroke-width="2" stroke-dasharray="5,5" marker-end="url(#arrowhead)"/>
+                <line x1="200" y1="150" x2="200" y2="170" stroke="#e91e63" stroke-width="2" stroke-dasharray="5,5" marker-end="url(#arrowhead)"/>
+                <line x1="160" y1="110" x2="100" y2="110" stroke="#e91e63" stroke-width="2" stroke-dasharray="5,5" marker-end="url(#arrowhead)"/>
+                <line x1="240" y1="110" x2="300" y2="110" stroke="#e91e63" stroke-width="2" stroke-dasharray="5,5" marker-end="url(#arrowhead)"/>
+                <text x="210" y="90" font-size="10" fill="#e91e63">Control Signals</text>
+            </svg>
+            <div class="diagram-caption">Fig: CU Sending Control Signals</div>
+        </div>
+    </div>
+
+    <!-- PAGE 10: Subjective Question 4 - TEXT -->
+    <div class="page">
+        <h1>Detailed Solutions - Q4</h1>
+        <p style="color: #666; font-size: 0.9rem;">Topic: Computer Architecture</p>
+
+        <div class="question-box">
+            <div class="q-heading">Q4. Explain the concept of 'Stored Program' architecture with a schematic diagram.</div>
+            <p class="q-answer"><b>Answer:</b>
+            <br>
+            The <b>Stored Program Concept</b>, widely known as the Von Neumann Architecture, was proposed by the brilliant mathematician John Von Neumann in 1945. Before this innovation, computers were "fixed-program" machines that had to be physically rewired to change their functionality. Von Neumann revolutionized this by suggesting a simple yet powerful idea: store the instructions (program) inside the computer's memory alongside the data.
+            <span class="hindi-text">(एक ही मेमोरी में डेटा और प्रोग्राम दोनों को स्टोर करने की तकनीक।)</span>
+            <br><br>
+            <b>Core Principles of the Architecture:</b>
+            <br>
+            <b>1. Unified Memory Storage:</b> The most defining feature is that there is no physical distinction between program memory and data memory. Both the program (instructions telling the computer what to do) and the data (the numbers or text being processed) are stored in the same Read-Write Random Access Memory (RAM). They are both treated simply as binary patterns.
+            <br><br>
+            <b>2. Sequential Execution:</b> The processor fetches instructions one by one from the memory, decodes them, and executes them in a strictly sequential manner. This is known as the Fetch-Decode-Execute cycle. The CPU uses a "Program Counter" (PC) to keep track of which instruction to fetch next.
+            <br><br>
+            <b>3. Flexibility & Reprogrammability:</b> This architecture made computers "General Purpose." To perform a different task, you do not need to alter the hardware; you simply load a different program into the memory.
+            <br><br>
+            <b>4. The Von Neumann Bottleneck:</b> A side effect of this design is that the CPU is much faster than the memory. Since both data and instructions travel over the same bus, the CPU often has to wait for information to arrive.
+            </p>
+        </div>
+        <div style="text-align: right; margin-top: 20px; font-weight: bold; color: #e91e63;">(Detailed Diagram on Next Page ->)</div>
+    </div>
+
+    <!-- PAGE 11: Subjective Question 4 - DIAGRAM -->
+    <div class="page">
+        <h1>Fig 4.1: Von Neumann Architecture</h1>
+        
+        <div class="diagram-container">
+            <svg width="600" height="700" viewBox="0 0 600 700" style="border: 3px solid #333; padding: 20px; border-radius: 10px; background: #fff;">
+                
+                <!-- 1. Central Processing Unit -->
+                <rect x="50" y="50" width="250" height="400" fill="#e3f2fd" stroke="#1565c0" stroke-width="4" rx="15"/>
+                <text x="175" y="90" font-size="22" font-weight="bold" fill="#1565c0" text-anchor="middle">CPU</text>
+
+                <!-- CPU Internals -->
+                <rect x="80" y="120" width="190" height="60" fill="#bbdefb" stroke="#0d47a1" stroke-width="2"/>
+                <text x="175" y="155" font-size="18" font-weight="bold" text-anchor="middle">Control Unit</text>
+
+                <rect x="80" y="200" width="190" height="60" fill="#bbdefb" stroke="#0d47a1" stroke-width="2"/>
+                <text x="175" y="235" font-size="18" font-weight="bold" text-anchor="middle">ALU</text>
+
+                <rect x="80" y="300" width="190" height="80" fill="#ffccbc" stroke="#d84315" stroke-width="2"/>
+                <text x="175" y="330" font-size="16" font-weight="bold" text-anchor="middle">Registers</text>
+                <text x="175" y="350" font-size="14" text-anchor="middle">(PC, IR, Accumulator)</text>
+
+                <!-- 2. Memory Unit -->
+                <rect x="400" y="50" width="150" height="400" fill="#fff9c4" stroke="#fbc02d" stroke-width="4" rx="15"/>
+                <text x="475" y="90" font-size="22" font-weight="bold" fill="#f57f17" text-anchor="middle">Memory</text>
+                
+                <!-- Memory Internals -->
+                <line x1="400" y1="250" x2="550" y2="250" stroke="#fbc02d" stroke-width="3" stroke-dasharray="5,5"/>
+                <text x="475" y="180" font-size="18" fill="#555" text-anchor="middle">Program</text>
+                <text x="475" y="200" font-size="14" fill="#555" text-anchor="middle">(Instructions)</text>
+                
+                <text x="475" y="330" font-size="18" fill="#555" text-anchor="middle">Data</text>
+                <text x="475" y="350" font-size="14" fill="#555" text-anchor="middle">(Variables)</text>
+
+                <!-- 3. Buses -->
+                <!-- Main Bus Backbone -->
+                <rect x="50" y="500" width="500" height="40" fill="#e0e0e0" stroke="#424242" stroke-width="2"/>
+                <text x="300" y="525" font-size="16" font-weight="bold" letter-spacing="2">SYSTEM BUS</text>
+
+                <!-- Connections to Bus -->
+                <line x1="175" y1="450" x2="175" y2="500" stroke="#424242" stroke-width="8"/> <!-- CPU to Bus -->
+                <line x1="475" y1="450" x2="475" y2="500" stroke="#424242" stroke-width="8"/> <!-- Memory to Bus -->
+
+                <!-- 4. I/O Devices -->
+                <rect x="200" y="600" width="200" height="60" fill="#f5f5f5" stroke="#333" stroke-width="3" rx="10"/>
+                <text x="300" y="635" font-size="18" font-weight="bold" text-anchor="middle">Input / Output</text>
+                
+                <line x1="300" y1="540" x2="300" y2="600" stroke="#424242" stroke-width="8"/> <!-- Bus to I/O -->
+
+                <!-- Arrow Heads indicating bidirectional flow -->
+                <polygon points="175,450 165,465 185,465" fill="#424242"/>
+                <polygon points="175,500 165,485 185,485" fill="#424242"/>
+
+                <polygon points="475,450 465,465 485,465" fill="#424242"/>
+                <polygon points="475,500 465,485 485,485" fill="#424242"/>
+                
+                <polygon points="300,600 290,585 310,585" fill="#424242"/>
+                <polygon points="300,540 290,555 310,555" fill="#424242"/>
+
+            </svg>
+            <div class="diagram-caption">Complete Von Neumann Architecture</div>
+        </div>
+    </div>
+
+    <!-- PAGE 12: Subjective Question 5 -->
+    <div class="page">
+        <h1>Detailed Solutions - Q5</h1>
+        <p style="color: #666; font-size: 0.9rem;">Topic: Evolution & Microprocessors</p>
+
+        <div class="question-box">
+            <div class="q-heading">Q5. Write a detailed note on Evolution of Microprocessors with a timeline diagram.</div>
+            <p class="q-answer"><b>Answer:</b>
+            <br>
+            A <b>Microprocessor</b> is a marvel of modern engineering—a computer processor where the data processing logic and control is included on a single integrated circuit (IC) or chip. Before microprocessors, computers used thousands of vacuum tubes and occupied entire rooms. The evolution of microprocessors has been driven largely by <b>Moore's Law</b>, which predicted that the number of transistors on a chip would double approximately every two years.
+            <span class="hindi-text">(माइक्रोप्रोसेसर का विकास छोटे आकार और अधिक शक्ति की दिशा में हुआ है।)</span>
+            <br><br>
+            <b>Stages of Evolution:</b>
+            <br>
+            <b>1. First Generation (1971-1973) - LSI (Large Scale Integration):</b> The era began with the Intel 4004. It was a 4-bit processor with about 2,300 transistors. It was mainly used in calculators.
+            <br><br>
+            <b>2. Second Generation (1974-1978) - The PC Dawn:</b> Rise of 8-bit microprocessors like the Intel 8085. Powered first home computers.
+            <br><br>
+            <b>3. Third Generation (1979-1980) - VLSI (Very Large Scale Integration):</b> Introduction of 16-bit processors. VLSI technology allowed millions of transistors. Solidified the Personal Computer (PC).
+            <br><br>
+            <b>4. Fourth Generation (1981-Present) - SLSI (Super Large Scale Integration):</b> Modern 32-bit/64-bit processors (Core i7, Ryzen). Billions of transistors, multi-core processing.
+            </p>
+        </div>
+
+        <div class="diagram-container small">
+            <svg width="400" height="150" viewBox="0 0 400 150">
+                <line x1="50" y1="100" x2="350" y2="100" stroke="#e91e63" stroke-width="3" marker-end="url(#arrowhead)"/>
+                <circle cx="80" cy="100" r="5" fill="#e91e63"/>
+                <circle cx="200" cy="100" r="5" fill="#e91e63"/>
+                <circle cx="320" cy="100" r="5" fill="#e91e63"/>
+                <text x="60" y="125" font-size="12" font-weight="bold">1970s</text>
+                <text x="60" y="80" font-size="12" fill="#1a237e">LSI</text>
+                <text x="60" y="60" font-size="10">(Thousands)</text>
+                <text x="180" y="125" font-size="12" font-weight="bold">1980s</text>
+                <text x="180" y="80" font-size="12" fill="#1a237e">VLSI</text>
+                <text x="180" y="60" font-size="10">(Millions)</text>
+                <text x="300" y="125" font-size="12" font-weight="bold">Present</text>
+                <text x="300" y="80" font-size="12" fill="#1a237e">SLSI</text>
+                <text x="300" y="60" font-size="10">(Billions)</text>
+                <text x="150" y="145" font-size="11" fill="#555" font-style="italic">Increasing Transistor Count ->></text>
+            </svg>
+            <div class="diagram-caption">Fig: Timeline of Microprocessor Evolution</div>
+        </div>
+        
+        <svg class="doodle" style="bottom: 20px; right: 20px;" width="80" height="80">
+            <text x="10" y="40" font-family="'Kalam', cursive" font-size="20" fill="#e91e63" transform="rotate(-15)">All the Best!</text>
+             <path d="M 10 50 Q 40 70 70 50" fill="none" stroke="#e91e63" stroke-width="2"/>
+        </svg>
+    </div>
+
+</body>
+</html>
